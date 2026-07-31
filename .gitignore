@@ -8,10 +8,11 @@ config.env
 
 # Node modules & dependencies
 node_modules/
+server.py
 
 # Vercel build output
 .vercel/
-server.py
+
 # OS metadata
 .DS_Store
 Thumbs.db

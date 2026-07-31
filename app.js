@@ -1,4 +1,4 @@
-// Map the Map - Strict Coordinates & Category API Integration
+// Map the Map - Pure Serverless Vercel API Integration
 let map, markersCluster;
 
 function initMap() {
@@ -34,22 +34,21 @@ function initMap() {
   map.addLayer(markersCluster);
 }
 
-// Fetch Metrics & Pins
+// Fetch Metrics & Pins from Serverless Endpoint (/api/metrics)
 async function loadMetricsAndPins() {
   try {
-    let res = await fetch('/api/metrics');
+    const res = await fetch('/api/metrics');
     if (!res.ok) throw new Error('API status code: ' + res.status);
     
     const data = await res.json();
     updateDashboard(data);
 
   } catch (err) {
-    console.error('Failed to load metrics from API:', err);
+    console.error('Failed to load metrics from Vercel API:', err);
   }
 }
 
 function updateDashboard(data) {
-  // Update DOM Metric Counter Numbers
   document.getElementById('stat-total').innerText = (data.total || 0).toLocaleString();
   document.getElementById('stat-geocoded').innerText = (data.geocoded || 0).toLocaleString();
 
@@ -61,7 +60,6 @@ function updateDashboard(data) {
     iconSize: [12, 12]
   });
 
-  // Render Map Pins
   if (data.pins && Array.isArray(data.pins)) {
     data.pins.forEach(pin => {
       const popupContent = `

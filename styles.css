@@ -1,4 +1,4 @@
-/* Map the Map - Enterprise Corporate Material Design System */
+/* Map the Map - Fully Responsive Corporate Material Design System */
 :root {
   --bg-page: #f8fafc;
   --bg-surface: #ffffff;
@@ -58,6 +58,7 @@ a {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--primary);
+  white-space: nowrap;
 }
 
 .nav-links {
@@ -72,6 +73,7 @@ a {
   font-size: 0.95rem;
   font-weight: 500;
   transition: color 0.2s ease;
+  white-space: nowrap;
 }
 
 .nav-link:hover, .nav-link.active {
@@ -89,6 +91,7 @@ a {
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .pulse-dot {
@@ -109,17 +112,19 @@ a {
 .btn-primary {
   background-color: var(--primary-accent);
   color: #ffffff;
-  padding: 10px 22px;
+  padding: 12px 24px;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   transition: all 0.2s ease;
   box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   border: none;
   cursor: pointer;
+  text-align: center;
 }
 
 .btn-primary:hover {
@@ -131,11 +136,15 @@ a {
   background-color: #ffffff;
   border: 1px solid var(--border-color);
   color: var(--primary);
-  padding: 10px 22px;
+  padding: 12px 24px;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .btn-secondary:hover {
@@ -188,6 +197,7 @@ a {
   justify-content: center;
   gap: 16px;
   margin-bottom: 48px;
+  flex-wrap: wrap;
 }
 
 /* Stats Section */
@@ -199,7 +209,7 @@ a {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
 }
 
@@ -266,7 +276,7 @@ a {
   min-height: 600px;
 }
 
-/* Material Corporate Popups */
+/* Leaflet Popups */
 .leaflet-popup-content-wrapper {
   background: #ffffff !important;
   color: var(--text-main) !important;
@@ -312,6 +322,14 @@ a {
   grid-template-columns: 1.1fr 0.9fr;
   gap: 48px;
   align-items: center;
+}
+
+.initiative-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
 }
 
 .initiative-title {
@@ -364,7 +382,7 @@ a {
 
 .feature-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
 }
 
@@ -416,4 +434,102 @@ footer {
   background-color: var(--bg-surface);
   color: var(--text-muted);
   font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   RESPONSIVE MEDIA QUERIES (TABLETS, MOBIL E DEVICES & SMALL SCREENS)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 16px 24px;
+  }
+
+  .initiative-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .nav-link {
+    font-size: 0.85rem;
+  }
+
+  .hero-section {
+    padding-top: 170px;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-primary, .btn-secondary {
+    width: 100%;
+  }
+
+  .map-wrapper, #map {
+    height: 420px;
+    min-height: 420px;
+  }
+
+  .initiative-card {
+    padding: 24px;
+  }
+
+  .initiative-title {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .live-badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+  }
+
+  .map-wrapper, #map {
+    height: 350px;
+    min-height: 350px;
+  }
+
+  .feature-card {
+    padding: 20px;
+  }
 }

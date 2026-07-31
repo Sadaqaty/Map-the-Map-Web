@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Credentials', true);
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version');
@@ -9,13 +9,13 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Retrieve Supabase credentials strictly from environment variables (Vercel / GitHub Secrets)
+  // Pure environment variables - strictly no hardcoded credentials
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_KEY = process.env.SUPABASE_KEY;
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     return res.status(500).json({ 
-      error: 'Missing environment variables. Please set SUPABASE_URL and SUPABASE_KEY in Vercel environment settings.' 
+      error: 'Missing environment variables. Please set SUPABASE_URL and SUPABASE_KEY in Vercel project environment settings.' 
     });
   }
 
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     let start = 0;
     const pageSize = 1000;
 
-    // SELECT ONLY main_category, latitude, longitude (DO NOT SELECT email, phone, address, name, place_id)
+    // SELECT ONLY main_category, latitude, longitude
     while (true) {
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/leads?select=main_category,latitude,longitude&offset=${start}&limit=${pageSize}`,
@@ -67,7 +67,6 @@ export default async function handler(req, res) {
     // Cache at Edge for 60 seconds
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
 
-    // ONLY RETURN total, geocoded count, and pin coordinates (NO email, NO phone, NO address)
     return res.status(200).json({
       total: totalCount,
       geocoded: geocodedCount,
