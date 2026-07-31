@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map the Map | Real-Time Global Business Discovery Initiative</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <span>🌐 Map the Map</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link active">Live Map Stream</a></li>
+      <li><a href="about.html" class="nav-link">About Initiative</a></li>
+      <li><a href="download.html" class="nav-link">Software Extractor</a></li>
+      <li><a href="privacy.html" class="nav-link">Privacy Policy</a></li>
+    </ul>
+    <div class="live-badge">
+      <span class="pulse-dot"></span>
+      <span>Real-Time Stream Active</span>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-section">
+    <div class="badge-initiative">Fixare Studio Initiative</div>
+    <h1 class="hero-title">Real-Time Global Business Discovery</h1>
+    <p class="hero-subtitle">
+      Map the Map is an open community initiative to index and visualize local business density across the globe. As distributed desktop nodes discover local commercial entities, aggregate counts and geographical pins stream live below.
+    </p>
+    <div class="hero-actions">
+      <a href="#map-container" class="btn-primary">View Live Map Stream ↓</a>
+      <a href="about.html" class="btn-secondary">Learn About Initiative</a>
+    </div>
+  </header>
+
+  <!-- Real-Time Stats Grid -->
+  <div class="stats-container">
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <div class="stat-card">
+        <div class="stat-label">Total Businesses Mapped</div>
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-icon">🏢</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Geocoded Map Pins</div>
+        <div class="stat-number" id="stat-geocoded">0</div>
+        <div class="stat-icon">📍</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Map Section -->
+  <section id="map-container" class="map-section">
+    <div class="map-wrapper">
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <!-- Initiative Summary Section -->
+  <section class="initiative-section">
+    <div class="initiative-container">
+      <div class="initiative-card">
+        <h2 class="initiative-title">Global Discovery Network</h2>
+        <p class="initiative-text">
+          Our goal is to build an accurate, open index of commercial infrastructure worldwide. Every business record captured by community nodes contributes to global market density analytics.
+        </p>
+        <p class="initiative-text">
+          Individual business contact details and addresses are strictly excluded from network APIs to ensure privacy compliance.
+        </p>
+      </div>
+      <div>
+        <img src="world.svg" alt="Global Coverage Map" class="svg-preview">
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; Fixare Studio. All Rights Reserved. Map the Map Global Discovery Initiative.</p>
+  </footer>
+
+  <!-- Leaflet JS & MarkerCluster JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Application JS Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

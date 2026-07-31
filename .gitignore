@@ -1,0 +1,17 @@
+# Map the Map Web Visualizer (.gitignore)
+
+# Environment variables & secrets
+config.env
+.env
+.env.local
+.env.production
+
+# Node modules & dependencies
+node_modules/
+
+# Vercel build output
+.vercel/
+server.py
+# OS metadata
+.DS_Store
+Thumbs.db
