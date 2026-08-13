@@ -48,7 +48,12 @@ export default async function handler(req, res) {
 
     let totalCount = allLeads.length;
     let geocodedCount = 0;
-    const pins = [];
+
+    // Compact optimization: Map unique categories to indices to compress response payload
+    const categoriesMap = new Map();
+    const categoriesList = [];
+
+    const compactPins = [];
 
     for (const lead of allLeads) {
       const lat = parseFloat(lead.latitude);
@@ -56,11 +61,21 @@ export default async function handler(req, res) {
 
       if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
         geocodedCount++;
-        pins.push({
-          lat: Math.round(lat * 10000) / 10000,
-          lng: Math.round(lng * 10000) / 10000,
-          cat: lead.main_category || 'Commercial Entity'
-        });
+        
+        const catStr = lead.main_category || 'Commercial Entity';
+        let catId = categoriesMap.get(catStr);
+        if (catId === undefined) {
+          catId = categoriesList.length;
+          categoriesMap.set(catStr, catId);
+          categoriesList.push(catStr);
+        }
+
+        // Compact format: [lat, lng, categoryIndex] rounded to 4 decimal places
+        compactPins.push([
+          Math.round(lat * 10000) / 10000,
+          Math.round(lng * 10000) / 10000,
+          catId
+        ]);
       }
     }
 
@@ -70,10 +85,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       total: totalCount,
       geocoded: geocodedCount,
-      pins: pins
+      categories: categoriesList,
+      pins: compactPins
     });
 
   } catch (err) {
     return res.status(500).json({ error: 'Serverless execution error: ' + err.message });
   }
 }
+
