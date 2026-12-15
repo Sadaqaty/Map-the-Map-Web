@@ -67,6 +67,12 @@
   <section id="map-container" class="map-section">
     <div class="map-wrapper">
       <div id="map"></div>
+      <div class="map-overlay" id="map-overlay" role="status" aria-live="polite">
+        <div class="map-overlay-inner">
+          <div class="map-spinner" aria-hidden="true"></div>
+          <div class="map-overlay-text" id="map-overlay-text">Loading map pins…</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -93,7 +99,9 @@
     <p>&copy; Fixare Studio. All Rights Reserved. Map the Map Global Discovery Initiative.</p>
   </footer>
 
-  <!-- Leaflet JS & High-Performance Supercluster JS -->
+  <!-- Leaflet JS & High-Performance Supercluster JS.
+       Supercluster is also loaded inside the clustering Web Worker (see app.js);
+       this copy is the main-thread fallback if the worker cannot start. -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
 

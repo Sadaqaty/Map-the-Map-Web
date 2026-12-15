@@ -5,7 +5,7 @@ config.env
 .env
 .env.local
 .env.production
-
+__pycache__/
 # Node modules & dependencies
 node_modules/
 server.py

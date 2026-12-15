@@ -5,5 +5,10 @@
       "source": "/api/metrics",
       "destination": "/api/metrics.js"
     }
-  ]
+  ],
+  "functions": {
+    "api/metrics.js": {
+      "maxDuration": 60
+    }
+  }
 }
