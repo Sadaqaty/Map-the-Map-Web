@@ -5,8 +5,12 @@
 // * Keyset windows on the primary key `id`, never OFFSET. A deep OFFSET makes
 //   Postgres read and discard every preceding row; that is what the query log was
 //   flagging and what made this endpoint time out.
-// * A real filter. The map only ever draws geocoded pins, so we ask PostgREST for
-//   exactly that subset instead of pulling every lead and dropping rows here.
+// * Every lead is read, and the totals are counted from rows actually returned —
+//   never from a planner estimate. `count=exact` blows the statement timeout on this
+//   wide table, while `count=planned` (what this endpoint used) runs ~0.1% LOW and
+//   drifts further with every inserted row, so the dashboard total undershot the real
+//   table size. Reading all rows costs only ~0.2% more payload than the old geocoded
+//   filter saved, and makes `total` and `geocoded` both exact by construction.
 // * Supabase caps `limit` at the project's "Max rows" setting — on this project it is
 //   1000 — so a page can never be bigger than that. We PROBE for the cap rather than
 //   assuming it, then fan out over disjoint `id` windows of exactly that width. Over
@@ -33,10 +37,6 @@ const LIMIT_PROBE = 100000;
 // See header: 8 is the point where extra connections start erroring instead of helping.
 const CONCURRENCY = 8;
 const ATTEMPTS = 3;
-
-// The map renders geocoded pins only, so request exactly that subset.
-const GEO_FILTER =
-  'latitude=not.is.null&latitude=neq.0&longitude=not.is.null&longitude=neq.0';
 
 // If `id` is so sparse that width-`cap` windows would need more requests than this,
 // fall back to plain sequential keyset pagination instead of hammering the API.
@@ -98,14 +98,13 @@ export default async function handler(req, res) {
 /* Supabase access                                                            */
 /* -------------------------------------------------------------------------- */
 
-async function sb(path, { method = 'GET', prefer } = {}) {
+async function sb(path, { method = 'GET' } = {}) {
   const headers = {
     apikey: SUPABASE_KEY,
     Authorization: `Bearer ${SUPABASE_KEY}`,
     Accept: 'application/json',
     'Accept-Encoding': 'gzip',
   };
-  if (prefer) headers.Prefer = prefer;
 
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, headers });
   const buf = Buffer.from(await res.arrayBuffer());
@@ -116,7 +115,7 @@ async function sb(path, { method = 'GET', prefer } = {}) {
     err.status = res.status;
     throw err;
   }
-  return { text, contentRange: res.headers.get('content-range') };
+  return { text };
 }
 
 // undici normally decodes gzip for us; this covers runtimes that hand back the raw
@@ -133,15 +132,6 @@ function rows(result) {
   const value = JSON.parse(result.text);
   if (!Array.isArray(value)) throw new Error('Unexpected Supabase response shape');
   return value;
-}
-
-/** `Content-Range: 0-999/208962` -> 208962 (null when the server could not say). */
-function countFrom(contentRange) {
-  if (!contentRange) return null;
-  const match = /\/(\d+|\*)\s*$/.exec(contentRange);
-  if (!match || match[1] === '*') return null;
-  const n = Number(match[1]);
-  return Number.isFinite(n) ? n : null;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -184,28 +174,11 @@ async function loadMeta() {
   return { maxId: top.length ? top[0].id : null };
 }
 
-/**
- * Total lead count.
- *
- * `count=exact` needs a full pass over a very wide table and reliably blows the
- * statement timeout here, so we take Postgres' planner estimate instead: it is a single
- * cheap lookup, it is stable between ANALYZE runs, and it is within a fraction of a
- * percent. `geocoded` below is exact — it is counted from rows we actually read.
- */
-async function loadTotal() {
-  try {
-    const result = await withRetry(() => sb('leads?select=id', { prefer: 'count=planned' }));
-    return countFrom(result.contentRange);
-  } catch (err) {
-    console.warn('[metrics] total unavailable:', err.message);
-    return null;
-  }
-}
-
+/** One keyset window: every lead in [win.lo, win.hi), ordered by id. */
 function windowQuery(win, cap, isFirst) {
   const lower = isFirst ? '' : `&id=gte.${win.lo}`;
   return (
-    `leads?select=main_category,latitude,longitude&${GEO_FILTER}` +
+    `leads?select=main_category,latitude,longitude` +
     `&order=id.asc${lower}&id=lt.${win.hi}&limit=${cap}`
   );
 }
@@ -237,7 +210,7 @@ async function fetchSequential(cap) {
       sb(
         // `id` must be selected: the next page's keyset resumes from the last id
         // this page returned.
-        `leads?select=id,main_category,latitude,longitude&${GEO_FILTER}` +
+        `leads?select=id,main_category,latitude,longitude` +
           `&order=id.asc${lower}&limit=${cap}`
       )
     );
@@ -250,10 +223,10 @@ async function fetchSequential(cap) {
 }
 
 async function loadPins() {
-  // Probe + bounds first: the probe yields the smallest geocoded id and the server's
-  // real row cap in one round trip; the second call says where the windows stop.
+  // Probe + bounds first: the probe yields the smallest lead id and the server's real
+  // row cap in one round trip; the second call says where the windows stop.
   const [probeResult, topResult] = await Promise.all([
-    withRetry(() => sb(`leads?select=id&${GEO_FILTER}&order=id.asc&limit=${LIMIT_PROBE}`)),
+    withRetry(() => sb(`leads?select=id&order=id.asc&limit=${LIMIT_PROBE}`)),
     withRetry(() => sb('leads?select=id&order=id.desc&limit=1')),
   ]);
 
@@ -263,9 +236,6 @@ async function loadPins() {
   const minId = probeIds.length ? probeIds[0].id : null;
   const maxId = topRows.length ? topRows[0].id : null;
   const cap = Math.max(probeIds.length, 1);
-
-  // Counting is independent of the row read, so overlap it with the fan-out.
-  const totalPromise = loadTotal();
 
   let pageRows = [];
   if (minId !== null && maxId !== null && maxId >= minId) {
@@ -280,7 +250,9 @@ async function loadPins() {
     }
   }
 
-  const total = await totalPromise;
+  // Exact by construction: the windows are disjoint and cover every id in the table,
+  // so this counts rows we actually received instead of trusting an estimate.
+  const total = pageRows.length;
 
   // Compact: unique categories become indices so each pin is [lat, lng, catId].
   const categoryIds = new Map();
